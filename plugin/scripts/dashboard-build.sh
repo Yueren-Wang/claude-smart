@@ -98,6 +98,10 @@ if [ -d node_modules ] && [ node_modules -nt package.json ]; then
   needs_install=0
 fi
 if [ "$needs_install" = "1" ]; then
+  # Remove any stale/partial node_modules before installing. npm's atomic
+  # rename (e.g. for eslint-config-next) fails with ENOTEMPTY when a prior
+  # interrupted install left the directory non-empty.
+  rm -rf "$DASHBOARD_DIR/node_modules"
   log "dashboard build: running npm install..."
   if ! npm install --silent --no-fund --no-audit >>"$LOG_FILE" 2>&1; then
     rm -rf "$DASHBOARD_DIR/node_modules"
